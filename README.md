@@ -15,15 +15,15 @@ de solo lectura.
 ## Despliegue
 
 El front-end se publica en **Netlify**, la API en **Railway** y la base de datos en
-**MongoDB Atlas**. Cada push a `main` ejecuta las pruebas en GitHub Actions y Netlify construye y
-publica la app con la configuración de `netlify.toml`.
+**MongoDB Atlas**. Antes de subir un cambio se ejecuta `npm run verificar` (tipos, estilo, pruebas
+y build). Con cada push a `main`, Netlify construye y publica la app con la configuración de
+`netlify.toml`.
 
-| Archivo                    | Para qué sirve                                                                      |
-| -------------------------- | ----------------------------------------------------------------------------------- |
-| `.env.production`          | URL pública de la API que se incluye en el build (`VITE_API_URL`). No es un secreto |
-| `netlify.toml`             | Comando de build, carpeta publicada, cabeceras de caché y de seguridad              |
-| `public/_redirects`        | Entrega `index.html` en cualquier ruta para que Vue Router la resuelva              |
-| `.github/workflows/ci.yml` | Tipos, lint, pruebas y build en cada push                                           |
+| Archivo             | Para qué sirve                                                                      |
+| ------------------- | ----------------------------------------------------------------------------------- |
+| `.env.production`   | URL pública de la API que se incluye en el build (`VITE_API_URL`). No es un secreto |
+| `netlify.toml`      | Comando de build, carpeta publicada, cabeceras de caché y de seguridad              |
+| `public/_redirects` | Entrega `index.html` en cualquier ruta para que Vue Router la resuelva              |
 
 Para reconstruir la versión de producción en local: `npm run build && npm run preview`.
 
@@ -56,6 +56,7 @@ Si la API usa otro puerto o dirección, cámbiala en `API_TARGET` dentro de `.en
 | `npm run preview`    | Sirve `dist/` en http://localhost:4173 — **úsalo para probar la PWA y el modo sin conexión** |
 | `npm test`           | 22 pruebas automáticas (Vitest)                                                              |
 | `npm run lint`       | Revisa el estilo del código (ESLint)                                                         |
+| `npm run verificar`  | Ejecuta en orden tipos, estilo, pruebas y build. Se usa antes de cada push                   |
 | `npm run type-check` | Comprueba los tipos de TypeScript en `.ts` y `.vue` (vue-tsc)                                |
 | `npm run format`     | Da formato a todo el código con Prettier                                                     |
 
