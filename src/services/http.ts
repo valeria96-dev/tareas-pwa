@@ -69,17 +69,19 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
-export async function request<T>(
+// Envía la petición y devuelve la respuesta solo si fue correcta.
+// Cualquier fallo (red, cancelación o estado HTTP de error) termina en una excepción.
+async function send(
   path: string,
   { method = 'GET', body, signal }: RequestOptions = {},
-): Promise<T> {
+): Promise<Response> {
   const isForm = body instanceof FormData
 
   let response: Response
   try {
     response = await fetch(BASE_URL + path, {
       method,
-      credentials: 'include', // envía la cookie de sesión
+      credentials: 'include', // envía la cookie de sesión, también hacia otro dominio (CORS)
       headers: body && !isForm ? { 'Content-Type': 'application/json' } : undefined,
       body: isForm ? body : body ? JSON.stringify(body) : undefined,
       signal, // permite cancelar la petición con AbortController
@@ -108,10 +110,18 @@ export async function request<T>(
     throw error
   }
 
-  if (response.status === 204) return null as T // respuesta correcta sin cuerpo
+  return response
+}
 
+/** Petición que devuelve JSON (o null si la respuesta es 204, sin cuerpo). */
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await send(path, options)
+  if (response.status === 204) return null as T
   return (await readJson(response)) as T
 }
 
-// Las descargas de adjuntos usan un enlace normal, así que también necesitan la URL base.
-export const apiUrl = (path: string): string => BASE_URL + path
+/** Petición que devuelve un archivo (por ejemplo, el adjunto de una tarea). */
+export async function requestBlob(path: string, options: RequestOptions = {}): Promise<Blob> {
+  const response = await send(path, options)
+  return response.blob()
+}

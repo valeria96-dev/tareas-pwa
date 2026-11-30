@@ -1,19 +1,19 @@
 <script setup lang="ts">
-// Adjunto de una tarea: muestra el enlace de descarga y deja elegir un archivo nuevo.
+// Adjunto de una tarea: permite descargarlo y elegir un archivo nuevo.
 // Revisa tipo y tamaño antes de enviar para no gastar una petición que la API va a rechazar.
 import { ref, useId } from 'vue'
 
 const props = withDefaults(
   defineProps<{
     hasAttachment: boolean
-    downloadUrl: string
+    downloading?: boolean
     uploading?: boolean
     disabled?: boolean
     errorMessage?: string
   }>(),
-  { uploading: false, disabled: false, errorMessage: '' },
+  { downloading: false, uploading: false, disabled: false, errorMessage: '' },
 )
-const emit = defineEmits<{ upload: [file: File] }>()
+const emit = defineEmits<{ upload: [file: File]; download: [] }>()
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'application/pdf']
 const MAX_BYTES = 2 * 1024 * 1024
@@ -43,9 +43,9 @@ function onFileChange(event: Event) {
     <h2 :id="`${uid}-title`">Archivo adjunto</h2>
 
     <p v-if="hasAttachment">
-      <a :href="downloadUrl" target="_blank" rel="noopener"
-        >Ver el archivo adjunto<span class="sr-only"> (se abre en otra pestaña)</span></a
-      >
+      <button type="button" class="link-button" :disabled="downloading" @click="emit('download')">
+        {{ downloading ? 'Descargando…' : 'Descargar el archivo adjunto' }}
+      </button>
     </p>
     <p v-else class="muted">Esta tarea todavía no tiene archivo.</p>
 

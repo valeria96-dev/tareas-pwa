@@ -118,6 +118,28 @@ async function onUpload(file: File) {
   }
 }
 
+const downloading = ref(false)
+
+async function onDownload() {
+  if (downloading.value || !task.value?.attachment) return
+  downloading.value = true
+  uploadError.value = ''
+  try {
+    const file = await tasksApi.downloadAttachment(task.value.id)
+    // Se crea un enlace temporal al archivo recibido y se "pulsa" para guardarlo.
+    const url = URL.createObjectURL(file)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = task.value.attachment
+    link.click()
+    URL.revokeObjectURL(url)
+  } catch (err: unknown) {
+    uploadError.value = toApiError(err).message
+  } finally {
+    downloading.value = false
+  }
+}
+
 const confirmingDelete = ref(false)
 const deleting = ref(false)
 
@@ -190,11 +212,12 @@ async function onDelete() {
       <AttachmentUploader
         v-if="!fromSnapshot"
         :has-attachment="Boolean(task.attachment)"
-        :download-url="tasksApi.attachmentUrl(task.id)"
+        :downloading="downloading"
         :uploading="uploading"
         :disabled="readOnly"
         :error-message="uploadError"
         @upload="onUpload"
+        @download="onDownload"
       />
 
       <section v-if="!readOnly" class="card danger-zone" aria-labelledby="titulo-eliminar">

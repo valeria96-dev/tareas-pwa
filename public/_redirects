@@ -1,0 +1,3 @@
+# Netlify: cualquier ruta de la SPA (por ejemplo /tareas/123) entrega index.html,
+# y Vue Router resuelve la ruta en el navegador.
+/*    /index.html   200

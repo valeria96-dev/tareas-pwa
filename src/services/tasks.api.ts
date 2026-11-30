@@ -1,4 +1,4 @@
-import { request, apiUrl } from './http'
+import { request, requestBlob } from './http'
 import type { Task, TaskInput } from '@/types'
 
 export const tasksApi = {
@@ -14,5 +14,7 @@ export const tasksApi = {
     form.append('archivo', file)
     return request<Task>(`/api/tasks/${id}/attachment`, { method: 'POST', body: form })
   },
-  attachmentUrl: (id: string) => apiUrl(`/api/tasks/${id}/attachment`),
+  // El adjunto se pide con fetch (y no con un enlace) para que viaje la cookie de sesión
+  // aunque la API esté en otro dominio.
+  downloadAttachment: (id: string) => requestBlob(`/api/tasks/${id}/attachment`),
 }
