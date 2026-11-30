@@ -8,7 +8,28 @@ de solo lectura.
 
 ## Demostración
 
-Video de la aplicación en funcionamiento: https://youtu.be/wNqIbS5NjYY
+- **Aplicación en producción:** https://tareas-pwa.netlify.app
+- **API en producción:** https://api-tareas-production-a59487cd.up.railway.app/health
+- **Video de la aplicación en funcionamiento:** https://youtu.be/wNqIbS5NjYY
+
+## Despliegue
+
+El front-end se publica en **Netlify**, la API en **Railway** y la base de datos en
+**MongoDB Atlas**. Cada push a `main` ejecuta las pruebas en GitHub Actions y Netlify construye y
+publica la app con la configuración de `netlify.toml`.
+
+| Archivo                    | Para qué sirve                                                                      |
+| -------------------------- | ----------------------------------------------------------------------------------- |
+| `.env.production`          | URL pública de la API que se incluye en el build (`VITE_API_URL`). No es un secreto |
+| `netlify.toml`             | Comando de build, carpeta publicada, cabeceras de caché y de seguridad              |
+| `public/_redirects`        | Entrega `index.html` en cualquier ruta para que Vue Router la resuelva              |
+| `.github/workflows/ci.yml` | Tipos, lint, pruebas y build en cada push                                           |
+
+Para reconstruir la versión de producción en local: `npm run build && npm run preview`.
+
+La guía completa (variables, base de datos, reversión, respaldo, monitoreo y pruebas de
+rendimiento) está en el repositorio de la API:
+[docs/DESPLIEGUE.md](https://github.com/valeria96-dev/api-tareas/blob/main/docs/DESPLIEGUE.md).
 
 ## Requisitos
 
@@ -113,9 +134,9 @@ No se usa Pinia ni Vuex: con dos módulos pequeños de estado compartido no hace
   - La API usa bloqueo optimista: cada `PATCH` envía la `version` leída. Si responde
     `409 VERSION_CONFLICT`, la app recarga los datos y avisa en lugar de pisar el otro cambio.
 - **Sesión caducada**: cualquier `401 UNAUTHORIZED` borra los datos locales y lleva al inicio de sesión.
-- **Mismo origen**: el navegador siempre llama a `/api/...` en el dominio de la app. En desarrollo,
-  Vite reenvía esas peticiones a la API, así la cookie de sesión (`httpOnly`, `sameSite=lax`)
-  funciona sin configurar CORS.
+- **URL de la API por entorno**: en desarrollo el navegador llama a `/api` y Vite reenvía las
+  peticiones a la API local. En producción la app llama a la URL de `VITE_API_URL` (Railway) y la
+  API autoriza ese origen con CORS; la cookie de sesión viaja con `credentials: 'include'`.
 
 ## PWA y estrategia de caché
 
